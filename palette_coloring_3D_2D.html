@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="hy">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Եռաչափ ցանցային գրաֆների պալիտրային ներկում և ստուգում</title><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+body {
+  margin:0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:linear-gradient(135deg,#09111f 0%,#111827 48%,#1e293b 100%);
+  color:#e5eefc
+}
+.app {
+  display:grid;
+  grid-template-columns:430px 1fr;
+  gap:18px;
+  padding:18px;
+  min-height:100vh
+}
+.panel,.plot {
+  background:rgba(15,23,42,.88);
+  border:1px solid rgba(148,163,184,.24);
+  border-radius:24px;
+  box-shadow:0 22px 55px rgba(0,0,0,.35)
+}
+.panel {
+  padding:18px;
+  max-height:calc(100vh - 36px);
+  overflow:auto
+}
+.panel h2 {
+  margin:0 0 10px;
+  color:#ffffff;
+  font-size:21px;
+  line-height:1.25
+}
+.row3 {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:9px
+}
+.row2 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:9px
+}
+.row1 {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:9px;
+  margin-top:9px
+}
+label {
+  font-weight:600;
+  color:#cbd5e1;
+  font-size:13px
+}
+input,select,button {
+  width:100%;
+  border-radius:13px;
+  border:1px solid #334155;
+  padding:9px;
+  background:#0b1220;
+  color:#e5eefc
+}
+button,.secondary {
+  background:#4f7cff;
+  color:white;
+  font-weight:800;
+  border:0;
+  cursor:pointer;
+  min-height:38px
+}
+.secondary {
+  background:#4f7cff;
+  color:white;
+  border:0
+}
+.small {
+  font-size:13.5px;
+  color:#b6c3d6;
+  line-height:1.55
+}
+.section {
+  border-top:1px solid rgba(148,163,184,.20);
+  margin-top:15px;
+  padding-top:15px
+}
+.pill {
+  display:inline-block;
+  margin:4px;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#172554;
+  border:1px solid #3554a3;
+  font-size:12px;
+  color:#dbeafe
+}
+.ok {
+  color:#86efac;
+  font-weight:800
+}
+.bad {
+  color:#fca5a5;
+  font-weight:800
+}
+.info {
+  font-family:Consolas,monospace;
+  background:#020617;
+  color:#e5e7eb;
+  border-radius:14px;
+  padding:11px;
+  max-height:260px;
+  overflow:auto;
+  font-size:12px
+}
+.result-card {
+  background:#0b1220;
+  border:1px solid #263b70;
+  border-radius:15px;
+  padding:10px;
+  margin:8px 0
+}
+.palette-title {
+  margin:10px 0 4px;
+  color:#ffffff
+}
+#plot {
+  height:calc(100vh - 50px);
+  background:#0b1220;
+  border-radius:22px
+}
+.sw {
+  display:inline-block;
+  width:16px;
+  height:16px;
+  border-radius:4px;
+  border:1px solid #ffffff55;
+  margin-right:6px;
+  vertical-align:-3px
+}
+@media(max-width:900px) {
+  .app {
+    grid-template-columns:1fr
+  }
+  #plot {
+    height:70vh
+  }
+
+}
+.layer-grid {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin-top:10px;
+  padding:12px;
+  border:1px solid rgba(99,102,241,.30);
+  border-radius:16px;
+  background:rgba(2,6,23,.26)
+}
+.layer-grid>div {
+  min-width:0
+}
+.layer-grid label {
+  display:block;
+  margin-bottom:6px;
+  color:#cbd5e1;
+  font-weight:600;
+  font-size:13px
+}
+input:focus,select:focus {
+  outline:none;
+  border-color:#647cff;
+  box-shadow:0 0 0 3px rgba(79,124,255,.16)
+}
+.layer-grid select,.layer-grid input {
+  width:100%;
+  height:42px;
+  min-height:42px;
+  box-sizing:border-box;
+  border-radius:13px;
+  border:1px solid #334155;
+  background:#0b1220;
+  color:#e5eefc;
+  padding:9px 11px;
+  font-family:'Segoe UI',Arial,sans-serif;
+  font-size:14px;
+  line-height:1.2
+}
+.layer-grid input[type=number] {
+  padding-right:6px
+}
+.layer-grid select {
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#cbd5e1 50%),linear-gradient(135deg,#cbd5e1 50%,transparent 50%);
+  background-position:calc(100% - 18px) 18px,calc(100% - 13px) 18px;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  padding-right:34px
+}
+.layer-hint {
+  margin:7px 2px 0;
+  font-size:12.5px;
+  color:#cbd5e1;
+  line-height:1.4;
+  min-height:18px
+}
+</style>
+</head>
+<body><div class="app"><aside class="panel"><h2>Եռաչափ ցանցային գրաֆների պալիտրային ներկում և ստուգում</h2><div class="small">Այս գործիքը նախատեսված է <b>G(l,m,n)</b> եռաչափ ցանցային գրաֆի կողային ներկումը ցուցադրելու և յուրաքանչյուր գագաթի պալիտրան ստուգելու համար։ Ծրագիրը ստուգում է ներկման ճշգրտությունը և ներկայացնում ստացված պալիտրաների քանակը։</div>
+<div class="section"><div class="row3"><div><label>l</label><input id="lInput" type="number" min="1" value="7"></div><div><label>m</label><input id="mInput" type="number" min="1" value="3"></div><div><label>n</label><input id="nInput" type="number" min="1" value="3"></div></div><div class="row1"><button id="renderBtn">Թարմացնել գրաֆը</button></div><div id="status" class="small"></div></div>
+<div class="section layer-section"><b>Շերտային դիտում</b><div class="layer-grid"><div><label>Առանցք</label><select id="axisSelect"><option value="z">z</option><option value="x">x</option><option value="y">y</option></select></div><div><label>Շերտի համար</label><input id="layerInput" type="number" min="0" step="1" value="0"><div id="layerHint" class="layer-hint">Թույլատրելի միջակայքը կցուցադրվի գրաֆը կառուցելուց հետո։</div></div><div><label>Դիտման ձև</label><select id="modeSelect"><option value="full">Ամբողջ գրաֆը</option><option value="layerOnly">Միայն շերտը</option><option value="layerOutgoing">Շերտը և կից կողերը</option></select></div></div><div class="row1"><button id="applyLayerBtn">Կիրառել շերտային դիտումը</button></div></div>
+<div class="section"><b>Արդյունք</b><div id="summary" class="small"></div></div><div class="section"><b>Գագաթ</b><div id="vertexInfo" class="info">Սեղմիր գագաթի վրա։</div></div><div class="section"><b>Կողերի գույներ</b><div id="legend"></div></div></aside><main class="plot"><div id="plot"></div></main></div>
+<script>
+const CM= {
+  0:'#777777', 1:'#ff0054', 2:'#0077ff', 3:'#00c853', 4:'#ff9f00', 5:'#a100ff', 6:'#00d9ff', 7:'#111827'
+};
+
+const J=o=>JSON.stringify(o);
+
+const CHI3= {
+  "[[0,0,0],[1,0,0],\"x\"]":5, "[[1,0,0],[2,0,0],\"x\"]":1, "[[0,1,0],[1,1,0],\"x\"]":2, "[[1,1,0],[2,1,0],\"x\"]":1, "[[0,2,0],[1,2,0],\"x\"]":1, "[[1,2,0],[2,2,0],\"x\"]":5, "[[0,0,1],[1,0,1],\"x\"]":4, "[[1,0,1],[2,0,1],\"x\"]":5, "[[0,1,1],[1,1,1],\"x\"]":2, "[[1,1,1],[2,1,1],\"x\"]":0, "[[0,2,1],[1,2,1],\"x\"]":1, "[[1,2,1],[2,2,1],\"x\"]":2, "[[0,0,2],[1,0,2],\"x\"]":0, "[[1,0,2],[2,0,2],\"x\"]":5, "[[0,1,2],[1,1,2],\"x\"]":5, "[[1,1,2],[2,1,2],\"x\"]":3, "[[0,2,2],[1,2,2],\"x\"]":4, "[[1,2,2],[2,2,2],\"x\"]":1, "[[0,0,0],[0,1,0],\"y\"]":4, "[[0,1,0],[0,2,0],\"y\"]":5, "[[1,0,0],[1,1,0],\"y\"]":4, "[[1,1,0],[1,2,0],\"y\"]":3, "[[2,0,0],[2,1,0],\"y\"]":5, "[[2,1,0],[2,2,0],\"y\"]":4, "[[0,0,1],[0,1,1],\"y\"]":5, "[[0,1,1],[0,2,1],\"y\"]":3, "[[1,0,1],[1,1,1],\"y\"]":1, "[[1,1,1],[1,2,1],\"y\"]":3, "[[2,0,1],[2,1,1],\"y\"]":3, "[[2,1,1],[2,2,1],\"y\"]":5, "[[0,0,2],[0,1,2],\"y\"]":3, "[[0,1,2],[0,2,2],\"y\"]":1, "[[1,0,2],[1,1,2],\"y\"]":1, "[[1,1,2],[1,2,2],\"y\"]":2, "[[2,0,2],[2,1,2],\"y\"]":4, "[[2,1,2],[2,2,2],\"y\"]":5, "[[0,0,0],[0,0,1],\"z\"]":1, "[[0,0,1],[0,0,2],\"z\"]":2, "[[0,1,0],[0,1,1],\"z\"]":1, "[[0,1,1],[0,1,2],\"z\"]":4, "[[0,2,0],[0,2,1],\"z\"]":4, "[[0,2,1],[0,2,2],\"z\"]":5, "[[1,0,0],[1,0,1],\"z\"]":3, "[[1,0,1],[1,0,2],\"z\"]":2, "[[1,1,0],[1,1,1],\"z\"]":5, "[[1,1,1],[1,1,2],\"z\"]":4, "[[1,2,0],[1,2,1],\"z\"]":4, "[[1,2,1],[1,2,2],\"z\"]":5, "[[2,0,0],[2,0,1],\"z\"]":4, "[[2,0,1],[2,0,2],\"z\"]":1, "[[2,1,0],[2,1,1],\"z\"]":2, "[[2,1,1],[2,1,2],\"z\"]":1, "[[2,2,0],[2,2,1],\"z\"]":1, "[[2,2,1],[2,2,2],\"z\"]":4
+};
+
+const X=new Map(Object.entries( {
+  "[[\"L\",\"A\"],\"L\"]":4, "[[\"L\",\"A\"],\"A\"]":0, "[[\"L\",\"A\"],\"B\"]":3, "[[\"L\",\"A\"],\"R\"]":3, "[[\"A\",\"B\"],\"L\"]":2, "[[\"A\",\"B\"],\"A\"]":3, "[[\"A\",\"B\"],\"B\"]":0, "[[\"A\",\"B\"],\"R\"]":4, "[[\"B\",\"A\"],\"L\"]":4, "[[\"B\",\"A\"],\"A\"]":0, "[[\"B\",\"A\"],\"B\"]":3, "[[\"B\",\"A\"],\"R\"]":3, "[[\"A\",\"R\"],\"L\"]":2, "[[\"A\",\"R\"],\"A\"]":3, "[[\"A\",\"R\"],\"B\"]":0, "[[\"A\",\"R\"],\"R\"]":4
+}));
+
+const Y=new Map(Object.entries( {
+  "[\"L\",[\"L\",\"A\"]]":2, "[\"L\",[\"A\",\"B\"]]":4, "[\"L\",[\"B\",\"A\"]]":2, "[\"L\",[\"A\",\"R\"]]":4, "[\"A\",[\"L\",\"A\"]]":1, "[\"A\",[\"A\",\"B\"]]":2, "[\"A\",[\"B\",\"A\"]]":1, "[\"A\",[\"A\",\"R\"]]":2, "[\"B\",[\"L\",\"A\"]]":1, "[\"B\",[\"A\",\"B\"]]":2, "[\"B\",[\"B\",\"A\"]]":1, "[\"B\",[\"A\",\"R\"]]":2, "[\"R\",[\"L\",\"A\"]]":4, "[\"R\",[\"A\",\"B\"]]":2, "[\"R\",[\"B\",\"A\"]]":4, "[\"R\",[\"A\",\"R\"]]":2
+}));
+
+const Z=new Map(Object.entries( {
+  "[\"L\",\"L\",\"BOT\"]":3, "[\"L\",\"A\",\"BOT\"]":3, "[\"L\",\"B\",\"BOT\"]":1, "[\"L\",\"R\",\"BOT\"]":0, "[\"A\",\"L\",\"BOT\"]":0, "[\"A\",\"A\",\"BOT\"]":5, "[\"A\",\"B\",\"BOT\"]":4, "[\"A\",\"R\",\"BOT\"]":1, "[\"B\",\"L\",\"BOT\"]":3, "[\"B\",\"A\",\"BOT\"]":4, "[\"B\",\"B\",\"BOT\"]":4, "[\"B\",\"R\",\"BOT\"]":1, "[\"R\",\"L\",\"BOT\"]":3, "[\"R\",\"A\",\"BOT\"]":1, "[\"R\",\"B\",\"BOT\"]":1, "[\"R\",\"R\",\"BOT\"]":3, "[\"L\",\"L\",\"TOP\"]":3, "[\"L\",\"A\",\"TOP\"]":1, "[\"L\",\"B\",\"TOP\"]":0, "[\"L\",\"R\",\"TOP\"]":2, "[\"A\",\"L\",\"TOP\"]":3, "[\"A\",\"A\",\"TOP\"]":4, "[\"A\",\"B\",\"TOP\"]":5, "[\"A\",\"R\",\"TOP\"]":0, "[\"B\",\"L\",\"TOP\"]":0, "[\"B\",\"A\",\"TOP\"]":5, "[\"B\",\"B\",\"TOP\"]":5, "[\"B\",\"R\",\"TOP\"]":0, "[\"R\",\"L\",\"TOP\"]":3, "[\"R\",\"A\",\"TOP\"]":0, "[\"R\",\"B\",\"TOP\"]":3, "[\"R\",\"R\",\"TOP\"]":3, "[\"L\",\"L\",[\"INT\",0]]":1, "[\"L\",\"A\",[\"INT\",0]]":3, "[\"L\",\"B\",[\"INT\",0]]":1, "[\"L\",\"R\",[\"INT\",0]]":0, "[\"A\",\"L\",[\"INT\",0]]":0, "[\"A\",\"A\",[\"INT\",0]]":5, "[\"A\",\"B\",[\"INT\",0]]":4, "[\"A\",\"R\",[\"INT\",0]]":1, "[\"B\",\"L\",[\"INT\",0]]":3, "[\"B\",\"A\",[\"INT\",0]]":4, "[\"B\",\"B\",[\"INT\",0]]":4, "[\"B\",\"R\",[\"INT\",0]]":1, "[\"R\",\"L\",[\"INT\",0]]":0, "[\"R\",\"A\",[\"INT\",0]]":1, "[\"R\",\"B\",[\"INT\",0]]":1, "[\"R\",\"R\",[\"INT\",0]]":0, "[\"L\",\"L\",[\"INT\",1]]":0, "[\"L\",\"A\",[\"INT\",1]]":1, "[\"L\",\"B\",[\"INT\",1]]":0, "[\"L\",\"R\",[\"INT\",1]]":2, "[\"A\",\"L\",[\"INT\",1]]":3, "[\"A\",\"A\",[\"INT\",1]]":4, "[\"A\",\"B\",[\"INT\",1]]":5, "[\"A\",\"R\",[\"INT\",1]]":0, "[\"B\",\"L\",[\"INT\",1]]":0, "[\"B\",\"A\",[\"INT\",1]]":5, "[\"B\",\"B\",[\"INT\",1]]":5, "[\"B\",\"R\",[\"INT\",1]]":0, "[\"R\",\"L\",[\"INT\",1]]":1, "[\"R\",\"A\",[\"INT\",1]]":0, "[\"R\",\"B\",[\"INT\",1]]":3, "[\"R\",\"R\",[\"INT\",1]]":1
+}));
+
+function vertices(l, m, n) {
+  let V=[];
+  for(let i=0;
+  i<l;
+  i++)for(let j=0;
+  j<m;
+  j++)for(let k=0;
+  k<n;
+  k++)V.push([i, j, k]);
+  return V
+}
+
+function edges(l, m, n) {
+  let E=[];
+  for(let i=0;
+  i<l;
+  i++)for(let j=0;
+  j<m;
+  j++)for(let k=0;
+  k<n;
+  k++) {
+    let u=[i, j, k];
+    if(i+1<l)E.push([u, [i+1, j, k]]);
+    if(j+1<m)E.push([u, [i, j+1, k]]);
+    if(k+1<n)E.push([u, [i, j, k+1]])
+  }return E
+}
+
+function axis(u, v) {
+  if(u[1]===v[1]&&u[2]===v[2])return'x';
+  if(u[0]===v[0]&&u[2]===v[2])return'y';
+  return'z'
+}
+
+function norm(u, v) {
+  return J(u)<J(v)?J(u)+'|'+J(v):J(v)+'|'+J(u)
+}
+
+function parseE(e) {
+  let[a, b]=e.split('|');
+  return[JSON.parse(a), JSON.parse(b)]
+}
+
+function inc(d, v) {
+  let[i, j, k]=v, out=[];
+  if(i>0)out.push(norm([i-1, j, k], v));
+  if(i+1<d.l)out.push(norm(v, [i+1, j, k]));
+  if(j>0)out.push(norm([i, j-1, k], v));
+  if(j+1<d.m)out.push(norm(v, [i, j+1, k]));
+  if(k>0)out.push(norm([i, j, k-1], v));
+  if(k+1<d.n)out.push(norm(v, [i, j, k+1]));
+  return out
+}
+
+function palette(d, v) {
+  return[...new Set(inc(d, v).map(e=>d.C.get(e)))].sort((a, b)=>a-b)
+}
+
+function allPalettes(d) {
+  let S=new Set();
+  for(const v of d.V)S.add(J(palette(d, v)));
+  return[...S].map(JSON.parse).sort((a, b)=>a.length-b.length||a.join(',').localeCompare(b.join(',')))
+}
+
+function properWitness(d) {
+  for(const v of d.V) {
+    let cs=inc(d, v).map(e=>d.C.get(e));
+    if(new Set(cs).size!==cs.length)return {
+      ok:false, v, cs
+    }
+  }return {
+    ok:true
+  }
+}
+
+function theoremValue(l, m, n) {
+  let dims=[l, m, n], ones=dims.filter(x=>x===1).length;
+  if(ones===1) {
+    let a=dims.filter(x=>x>1);
+    if(a.length===2) {
+      let [m, n]=a;
+      if(m===2&&n===2)return '2D՝ ŝ=1';
+      if(Math.min(m, n)===2)return '2D՝ ŝ=2';
+      if((m*n)%2===0)return '2D՝ ŝ=3';
+      return '2D՝ ŝ=5'
+    }
+  }if(ones>=2) {
+    let N=Math.max(l, m, n);
+    if(N<=1)return 'դատարկ գրաֆ';
+    if(N===2)return 'ճանապարհ՝ ŝ=1';
+    return (N%2===0)?'ճանապարհ՝ ŝ=2':'ճանապարհ՝ ŝ=3'
+  }if(l===2&&m===2&&n===2)return '3D՝ ŝ=1';
+  let twos=dims.filter(x=>x===2).length, gt2=dims.filter(x=>x>2).length;
+  if(gt2===1&&twos===2)return '3D՝ ŝ=2';
+  if(twos===1)return '3D՝ ŝ=3';
+  if(Math.min(l, m, n)>2&&(l*m*n)%2===0)return '3D՝ ŝ=4';
+  if((l*m*n)%2===1)return '3D՝ 5≤ŝ≤8';
+  return 'հայտնի/ընդհանուր դեպք'
+}
+
+function cls(t, d) {
+  if(t===0)return'L';
+  if(t===d-1)return'R';
+  return t%2===1?'A':'B'
+}
+
+function ktag(k, n) {
+  if(k===0)return'BOT';
+  if(k===n-2)return'TOP';
+  return ['INT', k%2]
+}
+
+function colorPath(N, pos) {
+  return 1+(pos%2)
+}
+
+function color2DMin2(R, C, u, v) {
+  let[r, c]=u, [r2, c2]=v;
+  if(R===2) {
+    if(r===r2)return Math.min(c, c2)%2===0?1:2;
+    let col=c;
+    if(col===0)return 2;
+    if(col===C-1) {
+      let last=(C-2)%2===0?1:2;
+      return last===1?2:1
+    }return 3
+  }return color2DMin2(C, R, [c, r], [c2, r2])
+}
+
+function color2DEven(R, C, u, v) {
+  if(R===2||C===2)return color2DMin2(R, C, u, v);
+  let[r, c]=u, [r2, c2]=v;
+  if(r===r2) {
+    let cc=Math.min(c, c2)+1;
+    return cc%2===1?1:2
+  }let rr=Math.min(r, r2)+1, col=c+1;
+  if(col===1)return rr%2===1?2:3;
+  if(col===C)return C%2===0?(rr%2===1?2:3):(rr%2===1?1:3);
+  return rr%2===1?3:4
+}
+
+function color2DOdd(R, C, u, v) {
+  let[r, c]=u, [r2, c2]=v;
+  if(r===r2) {
+    let cc=Math.min(c, c2);
+    if(r===0)return cc%2===0?2:3;
+    if(r===R-1)return cc%2===0?1:2;
+    return cc%2===0?3:2
+  }let rr=Math.min(r, r2), col=c;
+  if(rr%2===0) {
+    if(col===C-1)return rr===0?4:3;
+    return 1
+  }else {
+    if(col===0)return 2;
+    if(col===C-1)return 1;
+    return 4
+  }
+}
+
+function color2DBase(R, C, u, v) {
+  if(R===2||C===2)return color2DMin2(R, C, u, v);
+  if(R%2===0)return color2DEven(R, C, u, v);
+  if(C%2===0)return color2DEven(C, R, [u[1], u[0]], [v[1], v[0]]);
+  return color2DOdd(R, C, u, v)
+}
+
+function reductionColor(l, m, n, u, v) {
+  let dims=[l, m, n], active=[];
+  for(let t=0;
+  t<3;
+  t++)if(dims[t]>1)active.push(t);
+  if(active.length===0)return undefined;
+  if(active.length===1) {
+    let ax=active[0], pos=Math.min(u[ax], v[ax]);
+    return colorPath(dims[ax], pos)
+  }if(active.length===2) {
+    let a=active[0], b=active[1], A=dims[a], B=dims[b], uu=[u[a], u[b]], vv=[v[a], v[b]];
+    return color2DBase(A, B, uu, vv)
+  }return undefined
+}
+
+function layerDeg(m, n, j, k) {
+  return (j>0)+(j<m-1)+(k>0)+(k<n-1)
+}
+
+function alpha2DOdd(m, n, u, v) {
+  let[j, k]=u, [j2, k2]=v;
+  j++;
+  k++;
+  j2++;
+  k2++;
+  if(j===j2) {
+    let c=Math.min(k, k2);
+    return c%2===1?1:3
+  }let r=Math.min(j, j2), col=k;
+  if(col===1)return r%2===1?3:2;
+  if(col===n)return r%2===1?1:2;
+  return r%2===1?4:2
+}
+
+function colorThinCanonical(l, m, n, u, v) {
+  let a=axis(u, v), j=u[1], k=u[2];
+  if(a==='y'||a==='z') {
+    if(m%2===1&&n%2===1&&m>2&&n>2)return alpha2DOdd(m, n, [u[1], u[2]], [v[1], v[2]]);
+    return color2DBase(m, n, [u[1], u[2]], [v[1], v[2]])
+  }if(m%2===1&&n%2===1&&m>2&&n>2) {
+    let j1=j+1, k1=k+1;
+    if(j1===m&&k1===1)return 3;
+    if(j1===m&&k1===n)return 1;
+    if(j1===1)return 2;
+    if(j1===m&&k1>1&&k1<n)return 4;
+    if(j1>1&&j1<m&&(k1===1||k1===n))return 4;
+    return 5
+  }return {
+    2:3, 3:4, 4:5
+  }[layerDeg(m, n, j, k)]
+}
+
+function region(j, k, m, n) {
+  let bj=(j===1||j===m), bk=(k===1||k===n);
+  if(bj&&bk)return'corner';
+  if(bj||bk)return'boundary';
+  return'interior'
+}
+
+function colorCaseTwoEvenCanonical(l, m, n, u, v) {
+  let a=axis(u, v), j=u[1]+1, k=u[2]+1;
+  if(a==='y'||a==='z')return color2DBase(m, n, [u[1], u[2]], [v[1], v[2]]);
+  let low=Math.min(u[0], v[0])+1, odd=low%2===1, r=region(j, k, m, n);
+  return r==='corner'?(odd?3:4):r==='boundary'?(odd?4:5):(odd?5:6)
+}
+
+function colorCaseOneEvenCanonical(l, m, n, u, v) {
+  if(l===2)return colorThinCanonical(l, m, n, u, v);
+  let a=axis(u, v), j=u[1]+1, k=u[2]+1;
+  if(a==='y'||a==='z')return alpha2DOdd(m, n, [u[1], u[2]], [v[1], v[2]]);
+  let low=Math.min(u[0], v[0])+1;
+  if(low%2===1) {
+    if(j===m&&k===1)return 3;
+    if(j===m&&k===n)return 1;
+    if(j===1)return 2;
+    if(j===m&&k>1&&k<n)return 4;
+    if(j>1&&j<m&&(k===1||k===n))return 4;
+    return 5
+  }let r=region(j, k, m, n);
+  return r==='corner'?4:r==='boundary'?5:6
+}
+
+function permute(v, p) {
+  return[v[p[0]], v[p[1]], v[p[2]]]
+} const PERMS=[[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+
+function dissertationNonOddColor(l, m, n, u, v) {
+  let dims=[l, m, n];
+  if(dims.includes(1))return undefined;
+  for(const p of PERMS) {
+    let d=[dims[p[0]], dims[p[1]], dims[p[2]]];
+    if(d[0]===2)return colorThinCanonical(d[0], d[1], d[2], permute(u, p), permute(v, p))
+  }if(Math.min(l, m, n)>2&&(l*m*n)%2===0) {
+    for(const p of PERMS) {
+      let d=[dims[p[0]], dims[p[1]], dims[p[2]]], ev=d.map(x=>x%2===0);
+      if(ev[0]&&!ev[1]&&!ev[2])return colorCaseOneEvenCanonical(d[0], d[1], d[2], permute(u, p), permute(v, p))
+    }for(const p of PERMS) {
+      let d=[dims[p[0]], dims[p[1]], dims[p[2]]], ev=d.map(x=>x%2===0);
+      if(ev[0]&&ev[1])return colorCaseTwoEvenCanonical(d[0], d[1], d[2], permute(u, p), permute(v, p))
+    }
+  }return undefined
+}
+
+function chi3Color(l, m, n, u, v) {
+  if(l!==3||m!==3||n!==3)return undefined;
+  return CHI3[J([u, v, axis(u, v)])]
+}
+
+function xyzColor(l, m, n, u, v) {
+  let a=axis(u, v);
+  if(a==='x') {
+    let lo=Math.min(u[0], v[0]);
+    return X.get(J([[cls(lo, l), cls(lo+1, l)], cls(u[1], m)]))
+  }if(a==='y') {
+    let lo=Math.min(u[1], v[1]);
+    return Y.get(J([cls(u[0], l), [cls(lo, m), cls(lo+1, m)]]))
+  }let lo=Math.min(u[2], v[2]);
+  return Z.get(J([cls(u[0], l), cls(u[1], m), ktag(lo, n)]))
+}
+
+function allOddPermColorFactory(p) {
+  return function(l, m, n, u, v) {
+    if(l%2!==1||m%2!==1||n%2!==1||Math.min(l, m, n)<=1)return undefined;
+    let dims=[l, m, n], d=[dims[p[0]], dims[p[1]], dims[p[2]]];
+    return xyzColor(d[0], d[1], d[2], permute(u, p), permute(v, p));
+  }
+}
+
+function fallbackColor(l, m, n, u, v) {
+  let a=axis(u, v);
+  if(a==='x')return 1+(Math.min(u[0], v[0])%2);
+  if(a==='y')return 3+(Math.min(u[1], v[1])%2);
+  return 5+(Math.min(u[2], v[2])%2)
+}
+
+function buildCandidate(l, m, n, name, fn) {
+  let E=edges(l, m, n), C=new Map();
+  for(const [u, v] of E) {
+    let c=fn(l, m, n, u, v);
+    if(c===undefined||c===null||Number.isNaN(c))return null;
+    C.set(norm(u, v), c)
+  }return {
+    l, m, n, V:vertices(l, m, n), E, C, name
+  }
+}
+
+function choose(l, m, n) {
+  let cands=[['հատուկ χ₃ ներկում G(3,3,3)-ի համար', chi3Color], ['1D/2D նվազեցման ներկում', reductionColor], ['դիպլոմային աշխատանքի 3D կառուցում (ոչ բոլոր չափերը կենտ)', dissertationNonOddColor]];
+  PERMS.forEach(p=>cands.push(['բոլոր չափերը կենտ՝ ≤8 ներկում, փոխարկում '+p.join(''),  allOddPermColorFactory(p)]));
+  cands.push(['ընդհանուր ճիշտ պահուստային ներկում', fallbackColor]);
+  let best=null, tries=[];
+  for(const[name, fn]of cands) {
+    let d=buildCandidate(l, m, n, name, fn);
+    if(!d) {
+      tries.push( {
+        name, ok:false, reason:'կիրառելի չէ'
+      });
+      continue
+    }let pr=properWitness(d);
+    if(!pr.ok) {
+      tries.push( {
+        name, ok:false, reason:'ճիշտ ներկում չէ՝ գագաթ '+J(pr.v)+' գույներ '+pr.cs.join(',')
+      });
+      continue
+    }d.palettes=allPalettes(d);
+    tries.push( {
+      name, ok:true, count:d.palettes.length
+    });
+    if(!best||d.palettes.length<best.palettes.length)best=d
+  }best.tries=tries;
+  return best
+} let DATA=null;
+
+function vInfo(v, d) {
+  let p=palette(d, v), lines=inc(d, v).map(e=> {
+    let[u, w]=parseE(e);
+    return J([u, w])+' → '+d.C.get(e)+' ('+axis(u, w)+')'
+  }).join('<br>');
+  return`<b>Գագաթ</b> ${J(v)}<br><b>Աստիճան</b> ${inc(d,v).length}<br><b>Պալիտրա</b> {${p.join(', ')}}<br>${lines}`
+}
+
+function inLayer(v, ax, t) {
+  return ax==='x'?v[0]===t:ax==='y'?v[1]===t:v[2]===t
+}
+
+function visibleData(ax, t, mode) {
+  if(mode==='full')return {
+    V:DATA.V, E:DATA.E
+  };
+  let layer=new Set(DATA.V.filter(v=>inLayer(v, ax, t)).map(J));
+  if(mode==='layerOnly') {
+    let V=DATA.V.filter(v=>layer.has(J(v))), S=new Set(V.map(J));
+    return {
+      V, E:DATA.E.filter(([u, v])=>S.has(J(u))&&S.has(J(v)))
+    }
+  }let E=DATA.E.filter(([u, v])=>layer.has(J(u))||layer.has(J(v))), keys=new Set();
+  E.forEach(([u, v])=> {
+    keys.add(J(u));
+    keys.add(J(v))
+  });
+  return {
+    V:DATA.V.filter(v=>keys.has(J(v))), E
+  }
+}
+
+function layerMax() {
+  if(!DATA)return 0;
+  let ax=axisSelect.value;
+  return ax==='x'?DATA.l-1:ax==='y'?DATA.m-1:DATA.n-1
+}
+
+function updateLayerLimit(silent=false) {
+  let max=layerMax();
+  layerInput.min=0;
+  layerInput.max=max;
+  if(layerHint)layerHint.innerHTML=`Թույլատրելի միջակայք՝ <b>0–${max}</b>`;
+  if(!silent)validateLayer();
+}
+
+function validateLayer() {
+  if(!DATA)return true;
+  let max=layerMax(), raw=layerInput.value, v=Number(raw);
+  layerInput.max=max;
+  if(raw===''||!Number.isInteger(v)||v<0||v>max) {
+    layerHint.innerHTML=`<span class='bad'>Շերտի համարը պետք է լինի ամբողջ թիվ՝ 0-ից ${max} միջակայքում։</span>`;
+    status.innerHTML=`<span class='bad'>Սխալ շերտի համար․ ընտրիր արժեք 0–${max} միջակայքում։</span>`;
+    return false;
+  }layerHint.innerHTML=`Թույլատրելի միջակայք՝ <b>0–${max}</b>`;
+  return true;
+}
+
+function draw() {
+  if(!validateLayer())return;
+  let ax=axisSelect.value, t=+layerInput.value, mode=modeSelect.value, vd=visibleData(ax, t, mode), tr=[];
+  Object.keys(CM).map(Number).forEach(c=> {
+    let x=[], y=[], z=[], text=[];
+    for(const[u, v]of vd.E) {
+      let col=DATA.C.get(norm(u, v));
+      if(col!==c)continue;
+      x.push(u[0], v[0], null);
+      y.push(u[1], v[1], null);
+      z.push(u[2], v[2], null);
+      let tx=`կող ${J(u)}—${J(v)}<br>գույն ${col}`;
+      text.push(tx, tx, null)
+    }if(x.length)tr.push( {
+      type:'scatter3d', mode:'lines', x, y, z, text, hoverinfo:'text', line: {
+        color:CM[c], width:8
+      }, name:'գույն '+c
+    })
+  });
+  tr.push( {
+    type:'scatter3d', mode:'markers', x:vd.V.map(v=>v[0]), y:vd.V.map(v=>v[1]), z:vd.V.map(v=>v[2]), marker: {
+      color:'#111', size:5, line: {
+        color:'#fff', width:1.5
+      }
+    }, text:vd.V.map(v=>vInfo(v, DATA)), customdata:vd.V.map(v=>vInfo(v, DATA)), hoverinfo:'text', name:'գագաթներ'
+  });
+  Plotly.newPlot('plot', tr,  {
+    title:`G(${DATA.l},${DATA.m},${DATA.n}) — պալիտրային ներկում`, paper_bgcolor:'#0b1220', plot_bgcolor:'#0b1220', font: {
+      color:'#e5eefc'
+    }, scene: {
+      xaxis: {
+        title:'x', gridcolor:'#334155', zerolinecolor:'#475569', backgroundcolor:'#0f172a'
+      }, yaxis: {
+        title:'y', gridcolor:'#334155', zerolinecolor:'#475569', backgroundcolor:'#0f172a'
+      }, zaxis: {
+        title:'z', gridcolor:'#334155', zerolinecolor:'#475569', backgroundcolor:'#0f172a'
+      }, aspectmode:'cube'
+    }, margin: {
+      l:0, r:0, b:0, t:48
+    }, legend: {
+      x:1.02, y:1, bgcolor:'rgba(15,23,42,.75)', bordercolor:'rgba(148,163,184,.25)', borderwidth:1, font: {
+        color:'#e5eefc'
+      }
+    }
+  },  {
+    responsive:true, displaylogo:false, displayModeBar:true, modeBarButtons:[['resetCameraDefault3d']]
+  });
+  plot.on('plotly_click', ev=> {
+    let pt=ev.points[0];
+    if(pt&&pt.customdata)vertexInfo.innerHTML=pt.customdata
+  })
+}
+
+function update() {
+  try {
+    let l=+lInput.value, m=+mInput.value, n=+nInput.value;
+    DATA=choose(l, m, n);
+    let ps=DATA.palettes, pr=properWitness(DATA);
+    summary.innerHTML=`<div class='result-card'><b>Ճշգրտության ստուգում․</b> <span class='${pr.ok?'ok':'bad'}'>${pr.ok?'անցել է':'չի անցել'}</span><br><b>Տարբեր պալիտրաների քանակ․</b> ${ps.length}<br><b>Տեսական արժեք/սահման․</b> ${theoremValue(l,m,n)}</div><div class='palette-title'><b>Ստացված պալիտրաներ</b></div>`+ps.map(p=>`<span class='pill'>{${p.join(', ')}}</span>`).join('');
+    updateLegend();
+    updateLayerLimit(true);
+    status.innerHTML='<span class="ok">Պատրաստ է․ ներկումը ստուգված է և կարելի է ներկայացնել</span>';
+    draw()
+  }catch(e) {
+    status.innerHTML='<span class="bad">'+e.message+'</span>'
+  }
+}
+
+renderBtn.onclick=update;
+applyLayerBtn.onclick=()=> {
+  if(validateLayer())draw()
+};
+axisSelect.onchange=()=> {
+  updateLayerLimit(true);
+  if(validateLayer())draw()
+};
+layerInput.oninput=()=>validateLayer();
+modeSelect.onchange=()=> {
+  if(validateLayer())draw()
+};
+
+function updateLegend() {
+  if(!DATA||!DATA.C) {
+    legend.innerHTML='';
+    return;
+  }let used=[...new Set([...DATA.C.values()])].sort((a, b)=>a-b);
+  legend.innerHTML=used.map(c=>`<span class='pill'><span class='sw' style='background:${CM[c]}'></span>կողի գույն ${c}</span>`).join('')
+}
+
+update();
+</script>
+</body>
+</html>
